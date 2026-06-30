@@ -1,0 +1,61 @@
+ body {
+   background: #f8f9fa;
+   font-family: 'Poppins', sans-serif;
+ }
+
+ .checkout-container {
+   max-width: 1200px;
+   margin: 50px auto;
+ }
+
+ .checkout-card {
+   background: white;
+   border-radius: 20px;
+   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+   padding: 30px;
+   margin-bottom: 30px;
+ }
+
+ .order-summary {
+   background: #f8f9fa;
+   border-radius: 15px;
+   padding: 20px;
+ }
+
+ .form-control:focus {
+   border-color: #f3961c;
+   box-shadow: 0 0 0 0.2rem rgba(243, 150, 28, 0.25);
+ }
+
+ .btn-checkout {
+   background: #f3961c;
+   border: none;
+   padding: 15px;
+   font-weight: bold;
+   color: white;
+   transition: 0.3s;
+ }
+
+ .btn-checkout:hover {
+   background: #d48514;
+   transform: translateY(-2px);
+ }
+
+ .payment-method {
+   border: 2px solid #dee2e6;
+   border-radius: 10px;
+   padding: 15px;
+   margin-bottom: 15px;
+   cursor: pointer;
+   transition: 0.3s;
+ }
+
+ .payment-method:hover,
+ .payment-method.selected {
+   border-color: #f3961c;
+   background: rgba(243, 150, 28, 0.05);
+ }
+
+ .payment-method input {
+   margin-right: 10px;
+ }

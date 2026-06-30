@@ -1,0 +1,25 @@
+# XAMPP files
+*.log
+*.pid
+*.lock
+
+# Uploaded files
+uploads/products/*
+
+# Configuration files (exclude sensitive data)
+config/db.php
+config/functions.php
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.sublime-*
+
+# Temporary files
+*.tmp
+*.cache
+*.bak
