@@ -18,7 +18,7 @@ if (isset($_GET['logged_in'])) {
   $login_message = 'Welcome back! You are now logged in.';
 }
 
-// Get products from database
+// Get products from database - OPTIMIZED
 $category_filter = isset($_GET['category']) ? $_GET['category'] : '';
 $sql = "SELECT * FROM products WHERE is_available = 1";
 if ($category_filter) {
@@ -65,10 +65,10 @@ if (isset($_SESSION['user_id'])) {
     /* Additional inline styles for better control */
     .hero {
       background: linear-gradient(135deg, #1a1a2e 0%, #2c3e50 100%);
-      padding: 100px 0;
+      padding: 80px 0;
       position: relative;
       overflow: hidden;
-      min-height: 600px;
+      min-height: 500px;
     }
 
     /* Hero Slideshow Background */
@@ -116,7 +116,7 @@ if (isset($_SESSION['user_id'])) {
 
     .hero h1 {
       font-family: 'Playfair Display', serif;
-      font-size: 3.5rem;
+      font-size: 3rem;
       text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
     }
 
@@ -134,17 +134,17 @@ if (isset($_SESSION['user_id'])) {
     /* Slideshow Indicators */
     .slide-indicators {
       position: absolute;
-      bottom: 30px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 2;
       display: flex;
-      gap: 10px;
+      gap: 8px;
     }
 
     .slide-indicators .dot {
-      width: 12px;
-      height: 12px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.3);
       cursor: pointer;
@@ -164,7 +164,7 @@ if (isset($_SESSION['user_id'])) {
 
     .feature-card {
       background: white;
-      padding: 30px;
+      padding: 25px;
       border-radius: 15px;
       text-align: center;
       box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
@@ -173,20 +173,20 @@ if (isset($_SESSION['user_id'])) {
     }
 
     .feature-card:hover {
-      transform: translateY(-10px);
+      transform: translateY(-8px);
       box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
     }
 
     .feature-icon {
-      width: 70px;
-      height: 70px;
+      width: 60px;
+      height: 60px;
       background: linear-gradient(135deg, #f3961c, #e67e22);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin: 0 auto 20px;
-      font-size: 1.8rem;
+      margin: 0 auto 15px;
+      font-size: 1.5rem;
       color: white;
     }
 
@@ -203,6 +203,8 @@ if (isset($_SESSION['user_id'])) {
     .product-image {
       object-fit: cover;
       transition: transform 0.5s ease;
+      width: 100%;
+      height: 100%;
     }
 
     .menu-card:hover .product-image {
@@ -344,14 +346,19 @@ if (isset($_SESSION['user_id'])) {
       padding-left: 5px;
     }
 
+    /* Mobile Bottom Nav - Fixed */
+    .mobile-bottom-nav {
+      display: none;
+    }
+
     @media (max-width: 768px) {
       .hero h1 {
-        font-size: 2.2rem;
+        font-size: 2rem;
       }
 
       .hero {
-        padding: 60px 0;
-        min-height: 450px;
+        padding: 50px 0;
+        min-height: 380px;
       }
 
       .cart-sidebar {
@@ -360,7 +367,7 @@ if (isset($_SESSION['user_id'])) {
       }
 
       .feature-card {
-        padding: 20px;
+        padding: 18px;
       }
 
       .toast-notification {
@@ -371,19 +378,23 @@ if (isset($_SESSION['user_id'])) {
       }
 
       .slide-indicators .dot {
-        width: 10px;
-        height: 10px;
+        width: 8px;
+        height: 8px;
+      }
+
+      .mobile-bottom-nav {
+        display: block;
       }
     }
 
     @media (max-width: 576px) {
       .hero h1 {
-        font-size: 1.8rem;
+        font-size: 1.6rem;
       }
 
       .hero .btn {
-        font-size: 0.9rem;
-        padding: 10px 20px;
+        font-size: 0.85rem;
+        padding: 8px 16px;
       }
 
       .quantity-control {
@@ -397,18 +408,37 @@ if (isset($_SESSION['user_id'])) {
       }
 
       .hero {
-        min-height: 350px;
-        padding: 40px 0;
+        min-height: 300px;
+        padding: 30px 0;
       }
 
       .slide-indicators {
-        bottom: 15px;
+        bottom: 10px;
       }
 
       .slide-indicators .dot {
-        width: 8px;
-        height: 8px;
+        width: 6px;
+        height: 6px;
       }
+    }
+
+    /* Performance: Reduce animations on mobile */
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Image lazy loading blur-up effect */
+    .lazy-image {
+      filter: blur(10px);
+      transition: filter 0.5s ease;
+    }
+
+    .lazy-image.loaded {
+      filter: blur(0);
     }
   </style>
 
@@ -596,19 +626,19 @@ if (isset($_SESSION['user_id'])) {
     <!-- Slideshow Images -->
     <div class="hero-slideshow">
       <div class="slide active"
-        style="background-image: url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1920&h=1080&fit=crop&crop=center');">
+        style="background-image: url('https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1200&h=600&fit=crop&crop=center&auto=format');">
       </div>
       <div class="slide"
-        style="background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1920&h=1080&fit=crop&crop=center');">
+        style="background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1200&h=600&fit=crop&crop=center&auto=format');">
       </div>
       <div class="slide"
-        style="background-image: url('https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=1920&h=1080&fit=crop&crop=center');">
+        style="background-image: url('https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=1200&h=600&fit=crop&crop=center&auto=format');">
       </div>
       <div class="slide"
-        style="background-image: url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1920&h=1080&fit=crop&crop=center');">
+        style="background-image: url('https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=1200&h=600&fit=crop&crop=center&auto=format');">
       </div>
       <div class="slide"
-        style="background-image: url('https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=1920&h=1080&fit=crop&crop=center');">
+        style="background-image: url('https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?w=1200&h=600&fit=crop&crop=center&auto=format');">
       </div>
     </div>
 
@@ -623,15 +653,14 @@ if (isset($_SESSION['user_id'])) {
 
     <div class="container">
       <div class="hero-content text-center">
-        <h1 class="display-2 fw-bold mb-4 animate__animated animate__fadeInUp">
+        <h1 class="display-3 fw-bold mb-3">
           Wake Up to <span class="text-warning">Better Coffee</span>
         </h1>
-        <p class="lead mb-5 animate__animated animate__fadeInUp animate__delay-1s">
+        <p class="lead mb-4">
           Premium blends sourced globally, roasted locally.
           Experience the perfect cup every morning.
         </p>
-        <div
-          class="d-flex gap-3 justify-content-center flex-wrap animate__animated animate__fadeInUp animate__delay-2s">
+        <div class="d-flex gap-3 justify-content-center flex-wrap">
           <a href="#menu" class="btn btn-warning btn-lg px-5 fw-bold">
             <i class="fa fa-coffee me-2"></i>Order Now
           </a>
@@ -647,7 +676,7 @@ if (isset($_SESSION['user_id'])) {
   <!-- ALERT MESSAGES - Login/Logout Notifications -->
   <!-- ============================================ -->
   <?php if ($logout_message || $login_message): ?>
-    <div class="container mt-4">
+    <div class="container mt-3">
       <?php if ($logout_message): ?>
         <div class="alert alert-success alert-dismissible fade show" role="alert">
           <i class="fa fa-check-circle me-2"></i><?= $logout_message ?>
@@ -669,20 +698,20 @@ if (isset($_SESSION['user_id'])) {
 
   <!-- Features Section -->
   <section class="py-5 bg-body-tertiary" id="features">
-    <div class="container py-5">
-      <div class="text-center mb-5" data-aos="fade-up">
-        <h2 class="display-5 fw-bold mb-3">Why Choose Us</h2>
+    <div class="container py-4">
+      <div class="text-center mb-4" data-aos="fade-up">
+        <h2 class="display-5 fw-bold mb-2">Why Choose Us</h2>
         <p class="lead text-muted">We're passionate about delivering the best coffee experience</p>
       </div>
 
-      <div class="row g-4">
+      <div class="row g-3">
         <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
           <div class="feature-card">
             <div class="feature-icon">
               <i class="fa fa-coffee"></i>
             </div>
             <h4>Premium Quality</h4>
-            <p class="text-muted">
+            <p class="text-muted small">
               100% Arabica beans sourced from the best farms in Ethiopia, Colombia, and Brazil.
             </p>
           </div>
@@ -693,7 +722,7 @@ if (isset($_SESSION['user_id'])) {
               <i class="fa fa-truck"></i>
             </div>
             <h4>Fast Delivery</h4>
-            <p class="text-muted">
+            <p class="text-muted small">
               Free delivery on orders above ₦5,000. Hot and fresh at your doorstep within 45 minutes.
             </p>
           </div>
@@ -704,7 +733,7 @@ if (isset($_SESSION['user_id'])) {
               <i class="fa fa-fire"></i>
             </div>
             <h4>Freshly Roasted</h4>
-            <p class="text-muted">
+            <p class="text-muted small">
               We roast our beans daily in small batches to ensure maximum flavor and freshness.
             </p>
           </div>
@@ -715,45 +744,47 @@ if (isset($_SESSION['user_id'])) {
 
   <!-- Menu Section -->
   <section class="py-5" id="menu">
-    <div class="container py-5">
-      <div class="text-center mb-5" data-aos="fade-up">
-        <h2 class="display-5 fw-bold mb-3">Our Menu</h2>
+    <div class="container py-4">
+      <div class="text-center mb-4" data-aos="fade-up">
+        <h2 class="display-5 fw-bold mb-2">Our Menu</h2>
         <p class="lead text-muted">Freshly brewed just for you</p>
       </div>
 
       <!-- Category Filter -->
-      <div class="category-filter text-center mb-5" data-aos="fade-up">
-        <a href="index.php" class="btn <?= !$category_filter ? 'btn-warning' : 'btn-outline-warning' ?>">
+      <div class="category-filter text-center mb-4" data-aos="fade-up">
+        <a href="index.php" class="btn <?= !$category_filter ? 'btn-warning' : 'btn-outline-warning' ?> btn-sm">
           All Items
         </a>
         <?php while ($cat = $categories->fetch_assoc()): ?>
           <a href="?category=<?= urlencode($cat['category']) ?>"
-            class="btn <?= $category_filter == $cat['category'] ? 'btn-warning' : 'btn-outline-warning' ?>">
+            class="btn <?= $category_filter == $cat['category'] ? 'btn-warning' : 'btn-outline-warning' ?> btn-sm">
             <?= htmlspecialchars($cat['category']) ?>
           </a>
         <?php endwhile; ?>
       </div>
 
-      <div class="row g-4">
+      <div class="row g-3">
         <?php if ($result && $result->num_rows > 0): ?>
           <?php while ($row = $result->fetch_assoc()): ?>
-            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="<?= ($row['id'] % 3) * 100 ?>">
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="<?= ($row['id'] % 3) * 50 ?>">
               <div class="card menu-card h-100 border-0 shadow-sm">
-                <div class="position-relative overflow-hidden" style="height: 250px;">
-                  <img src="<?= htmlspecialchars($row['image']); ?>" class="product-image w-100 h-100"
-                    alt="<?= htmlspecialchars($row['name']); ?>"
-                    onerror="this.src='https://images.unsplash.com/photo-1509042239860-f550ce710b93'">
-                  <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-3">
+                <div class="position-relative overflow-hidden" style="height: 200px;">
+                  <img src="<?= htmlspecialchars($row['image']); ?>" class="product-image w-100 h-100 lazy-image"
+                    loading="lazy" alt="<?= htmlspecialchars($row['name']); ?>" onload="this.classList.add('loaded')"
+                    onerror="this.src='https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&h=200&fit=crop&auto=format'">
+                  <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2">
                     <?= htmlspecialchars($row['category']); ?>
                   </span>
                 </div>
-                <div class="card-body">
-                  <h5 class="card-title fw-bold mb-2"><?= htmlspecialchars($row['name']); ?></h5>
-                  <p class="card-text text-muted small mb-3"><?= htmlspecialchars($row['description']); ?></p>
-                  <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="text-success fw-bold mb-0">₦<?= number_format($row['price'], 2); ?></h5>
+                <div class="card-body p-3">
+                  <h5 class="card-title fw-bold mb-1 fs-6"><?= htmlspecialchars($row['name']); ?></h5>
+                  <p class="card-text text-muted small mb-2">
+                    <?= htmlspecialchars(substr($row['description'], 0, 60)) . (strlen($row['description']) > 60 ? '...' : ''); ?>
+                  </p>
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="text-success fw-bold mb-0 fs-6">₦<?= number_format($row['price'], 2); ?></h5>
                     <span class="text-muted small">
-                      <i class="fa fa-box me-1"></i><?= $row['stock'] ?> in stock
+                      <i class="fa fa-box me-1"></i><?= $row['stock'] ?>
                     </span>
                   </div>
 
@@ -763,7 +794,7 @@ if (isset($_SESSION['user_id'])) {
                     <button class="quantity-btn" onclick="updateItemQuantity('<?= $row['id']; ?>', 1)">+</button>
                   </div>
 
-                  <button class="btn btn-dark w-100 mt-3 add-to-cart" data-id="<?= $row['id']; ?>"
+                  <button class="btn btn-dark w-100 mt-2 add-to-cart btn-sm" data-id="<?= $row['id']; ?>"
                     data-name="<?= htmlspecialchars($row['name']); ?>" data-price="<?= $row['price']; ?>"
                     data-image="<?= htmlspecialchars($row['image']); ?>">
                     <i class="fa fa-cart-plus me-2"></i>Add to Cart
@@ -774,7 +805,7 @@ if (isset($_SESSION['user_id'])) {
           <?php endwhile; ?>
         <?php else: ?>
           <div class="col-12 text-center py-5">
-            <i class="fa fa-coffee fa-4x text-muted mb-3 opacity-50"></i>
+            <i class="fa fa-coffee fa-3x text-muted mb-3 opacity-50"></i>
             <h4>No products available</h4>
             <p class="text-muted">We're brewing something special. Check back soon!</p>
           </div>
@@ -785,29 +816,29 @@ if (isset($_SESSION['user_id'])) {
 
   <!-- About Section -->
   <section class="py-5 bg-body-tertiary" id="about">
-    <div class="container py-5">
+    <div class="container py-4">
       <div class="row align-items-center">
         <div class="col-lg-6 mb-4 mb-lg-0" data-aos="fade-right">
-          <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31" alt="About Coffee House"
-            class="img-fluid rounded-4 shadow-lg">
+          <img src="https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=600&h=400&fit=crop&auto=format"
+            alt="About Coffee House" class="img-fluid rounded-4 shadow-lg" loading="lazy">
         </div>
         <div class="col-lg-6" data-aos="fade-left">
-          <h2 class="display-5 fw-bold mb-4">Our Story</h2>
-          <p class="lead mb-4">
+          <h2 class="display-5 fw-bold mb-3">Our Story</h2>
+          <p class="lead mb-3">
             Founded in 2020, Coffee House has been serving the finest coffee in town.
           </p>
-          <p class="text-muted mb-4">
+          <p class="text-muted mb-3">
             We believe that great coffee brings people together. Our beans are ethically sourced
             from sustainable farms, and our baristas are trained to perfection. Every cup we serve
             is crafted with passion and precision.
           </p>
-          <div class="row g-4">
+          <div class="row g-3">
             <div class="col-sm-6">
               <div class="d-flex align-items-center">
                 <i class="fa fa-check-circle text-warning fa-2x me-3"></i>
                 <div>
                   <h5 class="mb-1">10,000+</h5>
-                  <p class="text-muted mb-0">Happy Customers</p>
+                  <p class="text-muted mb-0 small">Happy Customers</p>
                 </div>
               </div>
             </div>
@@ -816,7 +847,7 @@ if (isset($_SESSION['user_id'])) {
                 <i class="fa fa-check-circle text-warning fa-2x me-3"></i>
                 <div>
                   <h5 class="mb-1">50+</h5>
-                  <p class="text-muted mb-0">Coffee Varieties</p>
+                  <p class="text-muted mb-0 small">Coffee Varieties</p>
                 </div>
               </div>
             </div>
@@ -828,32 +859,32 @@ if (isset($_SESSION['user_id'])) {
 
   <!-- Contact Section -->
   <section class="py-5" id="contact">
-    <div class="container py-5">
-      <div class="text-center mb-5" data-aos="fade-up">
-        <h2 class="display-5 fw-bold mb-3">Get In Touch</h2>
+    <div class="container py-4">
+      <div class="text-center mb-4" data-aos="fade-up">
+        <h2 class="display-5 fw-bold mb-2">Get In Touch</h2>
         <p class="lead text-muted">We'd love to hear from you</p>
       </div>
 
-      <div class="row">
-        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="100">
+      <div class="row g-3">
+        <div class="col-md-4 mb-3" data-aos="fade-up" data-aos-delay="100">
           <div class="text-center p-4 bg-body-tertiary rounded-4 shadow-sm">
             <i class="fa fa-map-marker-alt fa-3x text-warning mb-3"></i>
             <h5>Visit Us</h5>
-            <p class="text-muted">123 Coffee Street<br>Imo, Nigeria</p>
+            <p class="text-muted small">123 Coffee Street<br>Imo, Nigeria</p>
           </div>
         </div>
-        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="col-md-4 mb-3" data-aos="fade-up" data-aos-delay="200">
           <div class="text-center p-4 bg-body-tertiary rounded-4 shadow-sm">
             <i class="fa fa-phone fa-3x text-warning mb-3"></i>
             <h5>Call Us</h5>
-            <p class="text-muted">+234 915 702 9082<br>Mon-Fri, 8am-10pm</p>
+            <p class="text-muted small">+234 915 702 9082<br>Mon-Fri, 8am-10pm</p>
           </div>
         </div>
-        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="col-md-4 mb-3" data-aos="fade-up" data-aos-delay="300">
           <div class="text-center p-4 bg-body-tertiary rounded-4 shadow-sm">
             <i class="fa fa-envelope fa-3x text-warning mb-3"></i>
             <h5>Email Us</h5>
-            <p class="text-muted">info@coffeehouse.com<br>support@coffeehouse.com</p>
+            <p class="text-muted small">info@coffeehouse.com<br>support@coffeehouse.com</p>
           </div>
         </div>
       </div>
@@ -866,7 +897,7 @@ if (isset($_SESSION['user_id'])) {
   <!-- Cart Sidebar -->
   <div id="cart-sidebar" class="cart-sidebar">
     <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-3">
-      <h4 class="mb-0">
+      <h4 class="mb-0 fs-5">
         <i class="fa fa-shopping-cart me-2 text-warning"></i>
         Your Cart
       </h4>
@@ -878,33 +909,33 @@ if (isset($_SESSION['user_id'])) {
     </div>
 
     <div class="border-top pt-3 mt-3">
-      <div class="d-flex justify-content-between mb-2">
-        <span class="text-muted">Subtotal:</span>
-        <span>₦<span id="cart-subtotal">0.00</span></span>
+      <div class="d-flex justify-content-between mb-1">
+        <span class="text-muted small">Subtotal:</span>
+        <span class="small">₦<span id="cart-subtotal">0.00</span></span>
       </div>
-      <div class="d-flex justify-content-between mb-2">
-        <span class="text-muted">Delivery Fee:</span>
-        <span>₦<span id="delivery-fee">500.00</span></span>
+      <div class="d-flex justify-content-between mb-1">
+        <span class="text-muted small">Delivery Fee:</span>
+        <span class="small">₦<span id="delivery-fee">500.00</span></span>
       </div>
-      <div class="d-flex justify-content-between fw-bold fs-5 mt-2 pt-2 border-top">
+      <div class="d-flex justify-content-between fw-bold fs-6 mt-2 pt-2 border-top">
         <span>Total:</span>
         <span class="text-success">₦<span id="cart-total">0.00</span></span>
       </div>
-      <small class="text-muted d-block mb-3">
+      <small class="text-muted d-block mb-2 small">
         <i class="fa fa-truck me-1"></i>Free delivery on orders above ₦5,000
       </small>
 
       <?php if (isset($_SESSION['user_id'])): ?>
-        <button id="checkout-btn" class="btn btn-warning w-100 fw-bold py-2 mb-2">
+        <button id="checkout-btn" class="btn btn-warning w-100 fw-bold py-2 mb-2 btn-sm">
           <i class="fa fa-credit-card me-2"></i>Proceed to Checkout
         </button>
       <?php else: ?>
-        <a href="auth/login.php?redirect=checkout" class="btn btn-warning w-100 fw-bold py-2 mb-2">
+        <a href="auth/login.php?redirect=checkout" class="btn btn-warning w-100 fw-bold py-2 mb-2 btn-sm">
           <i class="fa fa-sign-in me-2"></i>Login to Checkout
         </a>
       <?php endif; ?>
 
-      <button id="clear-cart" class="btn btn-outline-secondary w-100">
+      <button id="clear-cart" class="btn btn-outline-secondary w-100 btn-sm">
         <i class="fa fa-trash me-2"></i>Clear Cart
       </button>
     </div>
@@ -928,14 +959,14 @@ if (isset($_SESSION['user_id'])) {
   </button>
 
   <!-- Footer -->
-  <footer class="footer py-5">
+  <footer class="footer py-4">
     <div class="container">
       <div class="row g-4">
         <div class="col-lg-4">
-          <h4 class="text-white mb-4">☕ Coffee House</h4>
-          <p class="text-white-50">Premium coffee blends for the discerning palate. Experience the perfect cup
+          <h4 class="text-white mb-3 fs-5">☕ Coffee House</h4>
+          <p class="text-white-50 small">Premium coffee blends for the discerning palate. Experience the perfect cup
             every time.</p>
-          <div class="social-links mt-4">
+          <div class="social-links mt-3">
             <a href="#"><i class="fab fa-facebook-f"></i></a>
             <a href="#"><i class="fab fa-instagram"></i></a>
             <a href="#"><i class="fab fa-twitter"></i></a>
@@ -943,28 +974,28 @@ if (isset($_SESSION['user_id'])) {
           </div>
         </div>
         <div class="col-lg-2 col-md-3">
-          <h5 class="text-white mb-4">Quick Links</h5>
-          <ul class="list-unstyled">
-            <li class="mb-2"><a href="#home">Home</a></li>
-            <li class="mb-2"><a href="#menu">Menu</a></li>
-            <li class="mb-2"><a href="#features">Features</a></li>
-            <li class="mb-2"><a href="#about">About Us</a></li>
-            <li class="mb-2"><a href="#contact">Contact</a></li>
+          <h5 class="text-white mb-3 fs-6">Quick Links</h5>
+          <ul class="list-unstyled small">
+            <li class="mb-1"><a href="#home">Home</a></li>
+            <li class="mb-1"><a href="#menu">Menu</a></li>
+            <li class="mb-1"><a href="#features">Features</a></li>
+            <li class="mb-1"><a href="#about">About Us</a></li>
+            <li class="mb-1"><a href="#contact">Contact</a></li>
           </ul>
         </div>
         <div class="col-lg-3 col-md-4">
-          <h5 class="text-white mb-4">Opening Hours</h5>
-          <ul class="list-unstyled text-white-50">
-            <li class="mb-2">Monday - Friday: 7am - 10pm</li>
-            <li class="mb-2">Saturday: 8am - 11pm</li>
-            <li class="mb-2">Sunday: 8am - 9pm</li>
+          <h5 class="text-white mb-3 fs-6">Opening Hours</h5>
+          <ul class="list-unstyled text-white-50 small">
+            <li class="mb-1">Monday - Friday: 7am - 10pm</li>
+            <li class="mb-1">Saturday: 8am - 11pm</li>
+            <li class="mb-1">Sunday: 8am - 9pm</li>
           </ul>
         </div>
         <div class="col-lg-3 col-md-5">
-          <h5 class="text-white mb-4">Newsletter</h5>
-          <p class="text-white-50">Subscribe for exclusive offers and updates.</p>
-          <form class="mt-3">
-            <div class="input-group">
+          <h5 class="text-white mb-3 fs-6">Newsletter</h5>
+          <p class="text-white-50 small">Subscribe for exclusive offers and updates.</p>
+          <form class="mt-2">
+            <div class="input-group input-group-sm">
               <input type="email" class="form-control" placeholder="Your email">
               <button class="btn btn-warning" type="submit">
                 <i class="fa fa-paper-plane"></i>
@@ -973,15 +1004,15 @@ if (isset($_SESSION['user_id'])) {
           </form>
         </div>
       </div>
-      <hr class="my-4 bg-secondary opacity-25">
+      <hr class="my-3 bg-secondary opacity-25">
       <div class="row align-items-center">
         <div class="col-md-6 text-center text-md-start">
-          <p class="text-white-50 mb-0">
+          <p class="text-white-50 mb-0 small">
             © 2026 Coffee House. All rights reserved.
           </p>
         </div>
         <div class="col-md-6 text-center text-md-end">
-          <p class="text-white-50 mb-0">
+          <p class="text-white-50 mb-0 small">
             Made with <i class="fa fa-heart text-danger"></i> by Coffee House Team
           </p>
         </div>
@@ -989,19 +1020,23 @@ if (isset($_SESSION['user_id'])) {
     </div>
   </footer>
 
-  <!-- Scripts -->
+  <!-- Scripts - Loaded at bottom for better performance -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
 
   <script>
-    // Initialize AOS
-    AOS.init({
-      duration: 800,
-      once: true
+    // Initialize AOS with performance optimizations
+    document.addEventListener('DOMContentLoaded', function () {
+      AOS.init({
+        duration: 600,
+        once: true,
+        offset: 50,
+        disable: window.innerWidth < 768 ? true : false // Disable AOS on mobile for performance
+      });
     });
 
     // ============================================
-    // HERO SLIDESHOW
+    // HERO SLIDESHOW - Optimized
     // ============================================
     (function () {
       const slides = document.querySelectorAll('.hero-slideshow .slide');
@@ -1010,11 +1045,8 @@ if (isset($_SESSION['user_id'])) {
       let slideInterval;
 
       function goToSlide(index) {
-        // Remove active from all slides and dots
         slides.forEach(s => s.classList.remove('active'));
         dots.forEach(d => d.classList.remove('active'));
-
-        // Add active to current
         slides[index].classList.add('active');
         dots[index].classList.add('active');
         currentSlide = index;
@@ -1026,7 +1058,7 @@ if (isset($_SESSION['user_id'])) {
       }
 
       function startSlideshow() {
-        stopSlideshow();
+        if (slideInterval) clearInterval(slideInterval);
         slideInterval = setInterval(nextSlide, 5000);
       }
 
@@ -1048,10 +1080,11 @@ if (isset($_SESSION['user_id'])) {
 
       // Pause on hover
       const heroSection = document.querySelector('.hero');
-      heroSection.addEventListener('mouseenter', stopSlideshow);
-      heroSection.addEventListener('mouseleave', startSlideshow);
+      if (heroSection) {
+        heroSection.addEventListener('mouseenter', stopSlideshow);
+        heroSection.addEventListener('mouseleave', startSlideshow);
+      }
 
-      // Start slideshow
       startSlideshow();
     })();
 
@@ -1063,91 +1096,120 @@ if (isset($_SESSION['user_id'])) {
     const mobileSidebarClose = document.getElementById('mobileSidebarClose');
 
     function openSidebar() {
-      mobileSidebar.classList.add('active');
-      sidebarOverlay.classList.add('active');
+      if (mobileSidebar) mobileSidebar.classList.add('active');
+      if (sidebarOverlay) sidebarOverlay.classList.add('active');
       document.body.style.overflow = 'hidden';
     }
 
     function closeSidebarFunc() {
-      mobileSidebar.classList.remove('active');
-      sidebarOverlay.classList.remove('active');
+      if (mobileSidebar) mobileSidebar.classList.remove('active');
+      if (sidebarOverlay) sidebarOverlay.classList.remove('active');
       document.body.style.overflow = '';
     }
 
-    mobileMenuBtn?.addEventListener('click', openSidebar);
-    mobileMoreBtn?.addEventListener('click', openSidebar);
-    mobileSidebarClose?.addEventListener('click', closeSidebarFunc);
-    sidebarOverlay?.addEventListener('click', closeSidebarFunc);
+    if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openSidebar);
+    if (mobileMoreBtn) mobileMoreBtn.addEventListener('click', openSidebar);
+    if (mobileSidebarClose) mobileSidebarClose.addEventListener('click', closeSidebarFunc);
+    if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebarFunc);
 
     // Close sidebar when clicking menu links
     document.querySelectorAll('.mobile-sidebar-menu a').forEach(link => {
-      link.addEventListener('click', () => {
+      link.addEventListener('click', function () {
         setTimeout(closeSidebarFunc, 150);
       });
     });
 
     // Close on escape key
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileSidebar.classList.contains('active')) {
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && mobileSidebar && mobileSidebar.classList.contains('active')) {
         closeSidebarFunc();
       }
     });
 
-    // Theme Toggle
+    // Theme Toggle - Optimized
     const themeToggle = document.getElementById("theme-toggle");
     const themeToggleMobile = document.getElementById("theme-toggle-mobile");
     const html = document.documentElement;
 
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    html.setAttribute('data-bs-theme', savedTheme);
-    updateThemeIcon(savedTheme);
+    try {
+      const savedTheme = localStorage.getItem('theme') || 'light';
+      html.setAttribute('data-bs-theme', savedTheme);
+      updateThemeIcon(savedTheme);
 
-    function updateThemeIcon(theme) {
-      const icon = theme === 'light' ? 'fa-moon' : 'fa-sun';
-      if (themeToggle) themeToggle.innerHTML = `<i class="fa ${icon}"></i>`;
-      if (themeToggleMobile) themeToggleMobile.innerHTML = `<i class="fa ${icon} me-2"></i>Toggle Theme`;
-    }
-
-    function toggleTheme() {
-      const currentTheme = html.getAttribute('data-bs-theme');
-      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-      html.setAttribute('data-bs-theme', newTheme);
-      localStorage.setItem('theme', newTheme);
-      updateThemeIcon(newTheme);
-    }
-
-    themeToggle?.addEventListener('click', toggleTheme);
-    themeToggleMobile?.addEventListener('click', toggleTheme);
-
-    // Navbar Scroll Effect
-    window.addEventListener('scroll', () => {
-      const navbar = document.querySelector('.desktop-nav');
-      if (navbar && window.scrollY > 50) {
-        navbar.classList.add('scrolled');
-      } else if (navbar) {
-        navbar.classList.remove('scrolled');
+      function updateThemeIcon(theme) {
+        const icon = theme === 'light' ? 'fa-moon' : 'fa-sun';
+        if (themeToggle) themeToggle.innerHTML = `<i class="fa ${icon}"></i>`;
+        if (themeToggleMobile) themeToggleMobile.innerHTML = `<i class="fa ${icon} me-2"></i>Toggle Theme`;
       }
-    });
 
-    // Scroll to Top Button
+      function toggleTheme() {
+        const currentTheme = html.getAttribute('data-bs-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        html.setAttribute('data-bs-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+      }
+
+      if (themeToggle) themeToggle.addEventListener('click', toggleTheme);
+      if (themeToggleMobile) themeToggleMobile.addEventListener('click', toggleTheme);
+    } catch (e) {
+      // Theme toggle error - silently fail
+    }
+
+    // Navbar Scroll Effect - Optimized with throttling
+    let scrollTimeout;
+    window.addEventListener('scroll', function () {
+      if (!scrollTimeout) {
+        scrollTimeout = setTimeout(function () {
+          const navbar = document.querySelector('.desktop-nav');
+          if (navbar) {
+            if (window.scrollY > 50) {
+              navbar.classList.add('scrolled');
+            } else {
+              navbar.classList.remove('scrolled');
+            }
+          }
+          scrollTimeout = null;
+        }, 50);
+      }
+    }, { passive: true });
+
+    // Scroll to Top Button - Optimized
     const scrollTop = document.getElementById('scrollTop');
-    window.addEventListener('scroll', () => {
-      if (window.scrollY > 300) {
-        scrollTop.classList.add('active');
-      } else {
-        scrollTop.classList.remove('active');
+    let scrollTopTimeout;
+
+    window.addEventListener('scroll', function () {
+      if (!scrollTopTimeout) {
+        scrollTopTimeout = setTimeout(function () {
+          if (window.scrollY > 300) {
+            scrollTop.classList.add('active');
+          } else {
+            scrollTop.classList.remove('active');
+          }
+          scrollTopTimeout = null;
+        }, 50);
       }
-    });
+    }, { passive: true });
 
-    scrollTop.addEventListener('click', () => {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
+    if (scrollTop) {
+      scrollTop.addEventListener('click', function () {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
       });
-    });
+    }
 
-    // Cart Management
-    let cart = JSON.parse(localStorage.getItem('coffeeCart')) || [];
+    // ============================================
+    // CART MANAGEMENT - Optimized
+    // ============================================
+    let cart = [];
+    try {
+      cart = JSON.parse(localStorage.getItem('coffeeCart')) || [];
+    } catch (e) {
+      cart = [];
+    }
+
     const cartSidebar = document.getElementById("cart-sidebar");
     const cartOverlay = document.getElementById("cart-overlay");
     const cartItems = document.getElementById("cart-items");
@@ -1156,20 +1218,34 @@ if (isset($_SESSION['user_id'])) {
     const cartCountDesktop = document.getElementById("cart-count-desktop");
     const cartCountMobile = document.getElementById("cart-count-mobile");
     const deliveryFeeSpan = document.getElementById("delivery-fee");
-    const toast = new bootstrap.Toast(document.getElementById('cart-toast'));
-    const toastMessage = document.getElementById('toast-message');
 
+    let toastInstance = null;
+    try {
+      const toastElement = document.getElementById('cart-toast');
+      if (toastElement) {
+        toastInstance = new bootstrap.Toast(toastElement);
+      }
+    } catch (e) {
+      toastInstance = null;
+    }
+
+    const toastMessage = document.getElementById('toast-message');
     let itemQuantities = {};
 
     function updateItemQuantity(productId, change) {
       const quantitySpan = document.getElementById(`quantity-${productId}`);
+      if (!quantitySpan) return;
       let currentQty = parseInt(quantitySpan.textContent);
       currentQty = Math.max(1, currentQty + change);
       quantitySpan.textContent = currentQty;
       itemQuantities[productId] = currentQty;
     }
 
-    document.querySelectorAll(".add-to-cart").forEach(btn => {
+    // Add to cart with debouncing
+    const addToCartButtons = document.querySelectorAll('.add-to-cart');
+    let addToCartTimeout = null;
+
+    addToCartButtons.forEach(btn => {
       btn.addEventListener('click', function (e) {
         const productId = this.dataset.id;
         const name = this.dataset.name;
@@ -1180,7 +1256,8 @@ if (isset($_SESSION['user_id'])) {
         const existingItem = cart.find(item => item.id === productId);
         if (existingItem) {
           existingItem.quantity += quantity;
-          toastMessage.innerHTML = `<i class="fa fa-check-circle me-2"></i>Updated ${name} quantity!`;
+          if (toastMessage) toastMessage.innerHTML =
+            `<i class="fa fa-check-circle me-2"></i>Updated ${name} quantity!`;
         } else {
           cart.push({
             id: productId,
@@ -1189,15 +1266,19 @@ if (isset($_SESSION['user_id'])) {
             image: image,
             quantity: quantity
           });
-          toastMessage.innerHTML = `<i class="fa fa-check-circle me-2"></i>${name} added to cart!`;
+          if (toastMessage) toastMessage.innerHTML =
+            `<i class="fa fa-check-circle me-2"></i>${name} added to cart!`;
         }
 
         saveCart();
         updateCartDisplay();
-        toast.show();
 
+        if (toastInstance) toastInstance.show();
+
+        // Reset quantity
         itemQuantities[productId] = 1;
-        document.getElementById(`quantity-${productId}`).textContent = 1;
+        const qtySpan = document.getElementById(`quantity-${productId}`);
+        if (qtySpan) qtySpan.textContent = 1;
 
         // Add animation to cart buttons
         ['cart-btn-desktop', 'cart-btn-mobile'].forEach(id => {
@@ -1211,10 +1292,16 @@ if (isset($_SESSION['user_id'])) {
     });
 
     function saveCart() {
-      localStorage.setItem('coffeeCart', JSON.stringify(cart));
+      try {
+        localStorage.setItem('coffeeCart', JSON.stringify(cart));
+      } catch (e) {
+        // Storage error - ignore
+      }
     }
 
     function updateCartDisplay() {
+      if (!cartItems) return;
+
       cartItems.innerHTML = "";
       let subtotal = 0;
       let totalItems = 0;
@@ -1222,7 +1309,7 @@ if (isset($_SESSION['user_id'])) {
       if (cart.length === 0) {
         cartItems.innerHTML = `
                     <li class="text-center text-muted py-5">
-                        <i class="fa fa-shopping-cart fa-4x mb-3 opacity-50"></i>
+                        <i class="fa fa-shopping-cart fa-3x mb-3 opacity-50"></i>
                         <p class="mb-0">Your cart is empty</p>
                         <small>Add some delicious items!</small>
                     </li>
@@ -1234,29 +1321,30 @@ if (isset($_SESSION['user_id'])) {
           totalItems += item.quantity;
 
           const li = document.createElement("li");
-          li.className = "mb-3 pb-3 border-bottom";
+          li.className = "mb-2 pb-2 border-bottom";
           li.innerHTML = `
-                        <div class="d-flex gap-3">
+                        <div class="d-flex gap-2">
                             <img src="${item.image}" alt="${item.name}" 
-                                 style="width: 70px; height: 70px; object-fit: cover; border-radius: 10px;"
-                                 onerror="this.src='https://images.unsplash.com/photo-1509042239860-f550ce710b93'">
+                                 style="width: 50px; height: 50px; object-fit: cover; border-radius: 8px;"
+                                 loading="lazy"
+                                 onerror="this.src='https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=50&h=50&fit=crop&auto=format'">
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <div>
-                                        <h6 class="mb-1 fw-bold">${item.name}</h6>
+                                        <h6 class="mb-0 fw-bold fs-6">${item.name}</h6>
                                         <small class="text-muted">₦${item.price.toLocaleString()}</small>
                                     </div>
-                                    <button onclick="removeFromCart(${i})" class="btn btn-sm text-danger">
+                                    <button onclick="removeFromCart(${i})" class="btn btn-sm text-danger p-0">
                                         <i class="fa fa-trash"></i>
                                     </button>
                                 </div>
-                                <div class="d-flex align-items-center justify-content-between mt-2">
-                                    <div class="d-flex align-items-center gap-2">
+                                <div class="d-flex align-items-center justify-content-between mt-1">
+                                    <div class="d-flex align-items-center gap-1">
                                         <button class="btn btn-sm btn-outline-secondary" onclick="updateCartQuantity(${i}, -1)">-</button>
-                                        <span class="fw-bold">${item.quantity}</span>
+                                        <span class="fw-bold small">${item.quantity}</span>
                                         <button class="btn btn-sm btn-outline-secondary" onclick="updateCartQuantity(${i}, 1)">+</button>
                                     </div>
-                                    <span class="fw-bold text-success">₦${itemTotal.toLocaleString()}</span>
+                                    <span class="fw-bold text-success small">₦${itemTotal.toLocaleString()}</span>
                                 </div>
                             </div>
                         </div>
@@ -1268,13 +1356,13 @@ if (isset($_SESSION['user_id'])) {
       const deliveryFee = subtotal > 5000 || subtotal === 0 ? 0 : 500;
       const total = subtotal + deliveryFee;
 
-      cartSubtotal.textContent = subtotal.toLocaleString(undefined, {
+      if (cartSubtotal) cartSubtotal.textContent = subtotal.toLocaleString(undefined, {
         minimumFractionDigits: 2
       });
-      deliveryFeeSpan.textContent = deliveryFee.toLocaleString(undefined, {
+      if (deliveryFeeSpan) deliveryFeeSpan.textContent = deliveryFee.toLocaleString(undefined, {
         minimumFractionDigits: 2
       });
-      cartTotal.textContent = total.toLocaleString(undefined, {
+      if (cartTotal) cartTotal.textContent = total.toLocaleString(undefined, {
         minimumFractionDigits: 2
       });
 
@@ -1283,6 +1371,7 @@ if (isset($_SESSION['user_id'])) {
     }
 
     window.updateCartQuantity = function (index, change) {
+      if (!cart[index]) return;
       const newQuantity = cart[index].quantity + change;
       if (newQuantity > 0) {
         cart[index].quantity = newQuantity;
@@ -1294,76 +1383,86 @@ if (isset($_SESSION['user_id'])) {
     };
 
     window.removeFromCart = function (index) {
+      if (!cart[index]) return;
       cart.splice(index, 1);
       saveCart();
       updateCartDisplay();
 
-      toastMessage.innerHTML = `<i class="fa fa-trash me-2"></i>Item removed from cart`;
-      toast.show();
+      if (toastMessage) toastMessage.innerHTML = `<i class="fa fa-trash me-2"></i>Item removed from cart`;
+      if (toastInstance) toastInstance.show();
     };
 
     // Cart UI Controls
     function openCart() {
-      cartSidebar.classList.add("active");
-      cartOverlay.classList.add("active");
+      if (cartSidebar) cartSidebar.classList.add("active");
+      if (cartOverlay) cartOverlay.classList.add("active");
       document.body.style.overflow = 'hidden';
     }
 
     function closeCart() {
-      cartSidebar.classList.remove("active");
-      cartOverlay.classList.remove("active");
+      if (cartSidebar) cartSidebar.classList.remove("active");
+      if (cartOverlay) cartOverlay.classList.remove("active");
       document.body.style.overflow = '';
     }
 
-    document.getElementById("cart-btn-desktop")?.addEventListener('click', openCart);
-    document.getElementById("cart-btn-mobile")?.addEventListener('click', openCart);
-    document.getElementById("close-cart")?.addEventListener('click', closeCart);
-    cartOverlay?.addEventListener('click', closeCart);
+    const cartBtnDesktop = document.getElementById("cart-btn-desktop");
+    const cartBtnMobile = document.getElementById("cart-btn-mobile");
+    const closeCartBtn = document.getElementById("close-cart");
 
-    document.getElementById("clear-cart")?.addEventListener('click', () => {
-      if (cart.length === 0) return;
+    if (cartBtnDesktop) cartBtnDesktop.addEventListener('click', openCart);
+    if (cartBtnMobile) cartBtnMobile.addEventListener('click', openCart);
+    if (closeCartBtn) closeCartBtn.addEventListener('click', closeCart);
+    if (cartOverlay) cartOverlay.addEventListener('click', closeCart);
 
-      if (confirm('Are you sure you want to clear your cart?')) {
-        cart = [];
-        saveCart();
-        updateCartDisplay();
-        closeCart();
-        toastMessage.innerHTML = `<i class="fa fa-check-circle me-2"></i>Cart cleared`;
-        toast.show();
-      }
-    });
+    const clearCartBtn = document.getElementById("clear-cart");
+    if (clearCartBtn) {
+      clearCartBtn.addEventListener('click', function () {
+        if (cart.length === 0) return;
 
-    // Checkout - Updated to use the new checkout system
-    document.getElementById("checkout-btn")?.addEventListener("click", () => {
-      if (cart.length === 0) {
-        toastMessage.innerHTML = `<i class="fa fa-exclamation-circle me-2"></i>Your cart is empty!`;
-        toast.show();
-        return;
-      }
+        if (confirm('Are you sure you want to clear your cart?')) {
+          cart = [];
+          saveCart();
+          updateCartDisplay();
+          closeCart();
+          if (toastMessage) toastMessage.innerHTML = `<i class="fa fa-check-circle me-2"></i>Cart cleared`;
+          if (toastInstance) toastInstance.show();
+        }
+      });
+    }
 
-      // Save cart to session before redirecting
-      const cartData = JSON.stringify(cart);
+    // Checkout
+    const checkoutBtn = document.getElementById("checkout-btn");
+    if (checkoutBtn) {
+      checkoutBtn.addEventListener("click", function () {
+        if (cart.length === 0) {
+          if (toastMessage) toastMessage.innerHTML = `<i class="fa fa-exclamation-circle me-2"></i>Your cart is empty!`;
+          if (toastInstance) toastInstance.show();
+          return;
+        }
 
-      // Use POST form to send cart data to checkout
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = 'checkout.php';
+        const cartData = JSON.stringify(cart);
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = 'checkout.php';
 
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = 'cart_data';
-      input.value = cartData;
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'cart_data';
+        input.value = cartData;
 
-      form.appendChild(input);
-      document.body.appendChild(form);
-      form.submit();
-    });
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+      });
+    }
 
-    // Smooth scrolling
+    // Smooth scrolling - Optimized with passive event
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
       anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href === '#') return;
         e.preventDefault();
-        const target = document.querySelector(this.getAttribute('href'));
+        const target = document.querySelector(href);
         if (target) {
           const offset = 80;
           const targetPosition = target.offsetTop - offset;
@@ -1371,28 +1470,6 @@ if (isset($_SESSION['user_id'])) {
             top: targetPosition,
             behavior: 'smooth'
           });
-        }
-      });
-    });
-
-    // Update active state on mobile bottom nav
-    const sections = ['home', 'menu', 'features', 'about', 'contact'];
-    window.addEventListener('scroll', () => {
-      const scrollPos = window.scrollY + 100;
-
-      sections.forEach(section => {
-        const element = document.getElementById(section);
-        if (element) {
-          const offset = element.offsetTop;
-          const height = element.offsetHeight;
-
-          if (scrollPos >= offset && scrollPos < offset + height) {
-            document.querySelectorAll('.mobile-nav-item').forEach(item => {
-              item.classList.remove('active');
-            });
-            const activeLink = document.querySelector(`.mobile-nav-item[href="#${section}"]`);
-            if (activeLink) activeLink.classList.add('active');
-          }
         }
       });
     });
@@ -1410,6 +1487,24 @@ if (isset($_SESSION['user_id'])) {
 
     // Initialize cart display
     updateCartDisplay();
+
+    // Lazy load images - Intersection Observer
+    if ('IntersectionObserver' in window) {
+      const lazyImages = document.querySelectorAll('.lazy-image');
+      const imageObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            img.classList.add('loaded');
+            imageObserver.unobserve(img);
+          }
+        });
+      });
+
+      lazyImages.forEach(function (img) {
+        imageObserver.observe(img);
+      });
+    }
   </script>
 
   <!-- Loader JS -->

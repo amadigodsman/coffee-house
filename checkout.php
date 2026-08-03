@@ -88,7 +88,7 @@ if (!empty($cart_items)) {
 $delivery_fee = $subtotal > 5000 ? 0 : 500;
 $total = $subtotal + $delivery_fee;
 
-// Function to place order
+// Function to place order - FIXED
 function placeOrder($conn, $user_id, $cart_items, $customer_address, $customer_name, $customer_phone, $payment_method, $total)
 {
     $user = getUserById($conn, $user_id);
@@ -98,10 +98,15 @@ function placeOrder($conn, $user_id, $cart_items, $customer_address, $customer_n
     $conn->begin_transaction();
 
     try {
-        $stmt = $conn->prepare("INSERT INTO orders (user_id, order_number, total_amount, status, customer_name, customer_email, customer_phone, customer_address, payment_method, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())");
+        // FIX: Removed customer_email from the INSERT query since it's not needed
+        // The email is already stored in the users table
+        $stmt = $conn->prepare("INSERT INTO orders (user_id, order_number, total_amount, status, customer_name, customer_phone, customer_address, payment_method, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())");
         if ($stmt) {
-            $customer_email = $user['email'] ?? '';
-            $stmt->bind_param("isdsssss", $user_id, $order_number, $total, $status, $customer_name, $customer_email, $customer_phone, $customer_address, $payment_method);
+            // FIX: Type string now has 8 characters matching 8 variables
+            // i = integer, s = string, d = decimal
+            // user_id(int), order_number(string), total(decimal), status(string), 
+            // customer_name(string), customer_phone(string), customer_address(string), payment_method(string)
+            $stmt->bind_param("isdsssss", $user_id, $order_number, $total, $status, $customer_name, $customer_phone, $customer_address, $payment_method);
             $stmt->execute();
             $order_id = $stmt->insert_id;
             $stmt->close();
@@ -134,7 +139,7 @@ function placeOrder($conn, $user_id, $cart_items, $customer_address, $customer_n
         }
     } catch (Exception $e) {
         $conn->rollback();
-        $_SESSION['checkout_error'] = 'Failed to place order. Please try again.';
+        $_SESSION['checkout_error'] = 'Failed to place order: ' . $e->getMessage();
         header('Location: checkout.php');
         exit;
     }
@@ -152,332 +157,9 @@ function placeOrder($conn, $user_id, $cart_items, $customer_address, $customer_n
     <link
         href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&display=swap"
         rel="stylesheet">
+        <link rel="stylesheet" href="./css/checkout.css">
     <style>
-        body {
-            background: #f4f6f9;
-            padding-top: 30px;
-            padding-bottom: 80px;
-        }
-
-        .checkout-card {
-            border: none;
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-            overflow: hidden;
-        }
-
-        .checkout-header {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            padding: 30px 35px;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .checkout-header::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            right: -20%;
-            width: 200px;
-            height: 200px;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 50%;
-        }
-
-        .checkout-header h3 {
-            font-family: 'Playfair Display', serif;
-            font-weight: 700;
-        }
-
-        .checkout-header p {
-            opacity: 0.9;
-        }
-
-        .order-summary-item {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 12px 0;
-            border-bottom: 1px solid #f0f0f0;
-            transition: all 0.3s;
-        }
-
-        .order-summary-item:hover {
-            background: #f8f9fa;
-            margin: 0 -10px;
-            padding-left: 10px;
-            padding-right: 10px;
-            border-radius: 8px;
-        }
-
-        .order-summary-item:last-child {
-            border-bottom: none;
-        }
-
-        .order-summary-item img {
-            width: 60px;
-            height: 60px;
-            object-fit: cover;
-            border-radius: 10px;
-        }
-
-        .btn-place-order {
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            padding: 14px;
-            border: none;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            width: 100%;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .btn-place-order::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .btn-place-order:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 30px rgba(40, 167, 69, 0.4);
-            color: white;
-        }
-
-        .btn-place-order:hover::after {
-            opacity: 1;
-        }
-
-        .btn-place-order:active {
-            transform: translateY(0);
-        }
-
-        .btn-back-home {
-            background: #6c757d;
-            color: white;
-            border: none;
-            padding: 10px 25px;
-            border-radius: 12px;
-            font-weight: 500;
-            transition: all 0.3s;
-        }
-
-        .btn-back-home:hover {
-            background: #5a6268;
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
-        }
-
-        .desktop-nav {
-            background: #2c3e50 !important;
-            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
-            padding: 10px 0;
-            margin-bottom: 20px;
-        }
-
-        .desktop-nav .navbar-brand {
-            font-family: 'Playfair Display', serif;
-            font-weight: 700;
-            font-size: 1.5rem;
-        }
-
-        .payment-option-card {
-            cursor: pointer;
-            transition: all 0.3s;
-            border: 2px solid #e9ecef;
-            background: white;
-            border-radius: 12px;
-            padding: 15px 20px !important;
-        }
-
-        .payment-option-card:hover {
-            border-color: #28a745;
-            background: #f8fff8;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.08);
-        }
-
-        .payment-option-card.active {
-            border-color: #28a745;
-            background: #f0fff4;
-            box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.1);
-        }
-
-        .payment-option-card input[type="radio"] {
-            margin-top: 8px;
-            width: 18px;
-            height: 18px;
-            cursor: pointer;
-        }
-
-        .payment-option-card input[type="radio"]:checked {
-            accent-color: #28a745;
-        }
-
-        .payment-option-card .icon-circle {
-            width: 50px;
-            height: 50px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            flex-shrink: 0;
-        }
-
-        .icon-cash {
-            background: #d4edda;
-            color: #28a745;
-        }
-
-        .icon-bank {
-            background: #cce5ff;
-            color: #0d6efd;
-        }
-
-        .icon-card {
-            background: #fff3cd;
-            color: #ffc107;
-        }
-
-        .form-control {
-            border-radius: 10px;
-            border: 2px solid #e9ecef;
-            padding: 12px 15px;
-            transition: all 0.3s;
-        }
-
-        .form-control:focus {
-            border-color: #28a745;
-            box-shadow: 0 0 0 4px rgba(40, 167, 69, 0.1);
-        }
-
-        .form-label {
-            font-weight: 600;
-            color: #2c3e50;
-            font-size: 0.9rem;
-        }
-
-        .alert {
-            border-radius: 12px;
-            border: none;
-            padding: 15px 20px;
-        }
-
-        .alert-danger {
-            background: #fde8ea;
-            color: #721c24;
-        }
-
-        .alert-success {
-            background: #d4edda;
-            color: #155724;
-        }
-
-        .badge {
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.7rem;
-        }
-
-        @media (max-width: 768px) {
-            .desktop-nav {
-                display: none !important;
-            }
-
-            body {
-                padding-top: 60px;
-            }
-
-            .checkout-header {
-                padding: 20px 25px;
-            }
-
-            .checkout-header h3 {
-                font-size: 1.3rem;
-            }
-
-            .payment-option-card {
-                padding: 12px 15px !important;
-            }
-
-            .payment-option-card .icon-circle {
-                width: 40px;
-                height: 40px;
-                font-size: 1.1rem;
-            }
-
-            .order-summary-item {
-                padding: 8px 0;
-            }
-
-            .order-summary-item img {
-                width: 50px;
-                height: 50px;
-            }
-        }
-
-        @media (max-width: 480px) {
-            .checkout-header {
-                padding: 15px 20px;
-            }
-
-            .checkout-header h3 {
-                font-size: 1.1rem;
-            }
-
-            .card-body {
-                padding: 15px !important;
-            }
-
-            .payment-option-card {
-                padding: 10px 12px !important;
-            }
-
-            .payment-option-card .icon-circle {
-                width: 35px;
-                height: 35px;
-                font-size: 0.9rem;
-                margin-right: 10px !important;
-            }
-
-            .order-summary-item {
-                flex-wrap: wrap;
-                gap: 10px;
-            }
-
-            .order-summary-item img {
-                width: 40px;
-                height: 40px;
-            }
-
-            .order-summary-item .flex-grow-1 {
-                flex: 1;
-                min-width: 100px;
-            }
-
-            .btn-place-order {
-                font-size: 0.95rem;
-                padding: 12px;
-            }
-
-            .btn-back-home {
-                font-size: 0.85rem;
-                padding: 8px 16px;
-            }
-        }
+        
     </style>
 </head>
 
